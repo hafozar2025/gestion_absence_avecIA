@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Absences Scolaires</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gestion des Absences Scolaires</h1>
+            <p class="description">Suivi des présences par groupe et par élève</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="eleves">Gestion des Élèves</div>
+            <div class="tab" data-tab="saisie">Saisie des Absences</div>
+            <div class="tab" data-tab="visualisation">Visualisation par Élève</div>
+            <div class="tab" data-tab="statistiques">Statistiques par Groupe</div>
+        </div>
+        
+        <!-- Onglet Gestion des Élèves -->
+        <div class="tab-content active" id="eleves">
+            <h2>Gestion des Élèves</h2>
+            
+            <div class="form-section">
+                <h3>Ajouter un élève</h3>
+                <form id="form-eleve">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="code-eleve">Code élève:</label>
+                            <input type="text" id="code-eleve" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nom-eleve">Nom complet:</label>
+                            <input type="text" id="nom-eleve" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date-naissance">Date de naissance:</label>
+                            <input type="date" id="date-naissance" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="groupe-eleve">Groupe:</label>
+                            <select id="groupe-eleve" required>
+                                <option value="">Sélectionner un groupe</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit">Ajouter l'élève</button>
+                </form>
+            </div>
+
+            <div class="liste-eleves">
+                <h3>Liste des élèves</h3>
+                <div class="search-bar">
+                    <input type="text" id="search-eleve" placeholder="Rechercher un élève...">
+                </div>
+                <div id="table-container">
+                    <table id="table-eleves">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Nom</th>
+                                <th>Date de Naissance</th>
+                                <th>Groupe</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-eleves">
+                            <!-- Les élèves seront chargés ici -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Onglet Saisie des Absences -->
+        <div class="tab-content" id="saisie">
+            <h2>Saisie des Absences</h2>
+            <div class="form-group">
+                <label for="groupe-select">Sélectionner un groupe :</label>
+                <select id="groupe-select">
+                    <option value="">Chargement...</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="date-select">Date :</label>
+                <input type="date" id="date-select">
+            </div>
+            
+            <div class="eleves-liste" id="eleves-container">
+                <!-- Les élèves seront générés ici dynamiquement -->
+            </div>
+            
+            <div class="actions-saisie">
+                <button id="tout-cocher" class="btn-tout-cocher">Marquer tous absents</button>
+                <button id="enregistrer-absences">Enregistrer les absences</button>
+                <button id="tout-decochier" class="btn-tout-decochier">Marquer tous présents</button>
+            </div>
+        </div>
+        
+        <!-- Onglet Visualisation par Élève -->
+        <div class="tab-content" id="visualisation">
+            <h2>Visualisation par Élève</h2>
+            <div class="form-group">
+                <label for="groupe-visu-select">Sélectionner un groupe :</label>
+                <select id="groupe-visu-select">
+                    <option value="">Chargement...</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="eleve-select">Sélectionner un élève :</label>
+                <select id="eleve-select">
+                    <option value="">Sélectionnez d'abord un groupe</option>
+                </select>
+            </div>
+            
+            <div id="calendrier-eleve">
+                <!-- Le calendrier de l'élève sera généré ici -->
+            </div>
+            
+            <div id="stats-eleve">
+                <!-- Les statistiques de l'élève seront affichées ici -->
+            </div>
+        </div>
+        
+        <!-- Onglet Statistiques -->
+        <div class="tab-content" id="statistiques">
+            <h2>Statistiques par Groupe</h2>
+            <div class="form-group">
+                <label for="mois-select">Sélectionner un mois :</label>
+                <input type="month" id="mois-select">
+            </div>
+            
+            <div id="stats-groupes">
+                <!-- Les statistiques des groupes seront affichées ici -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour modifier un élève -->
+    <div id="modal-eleve" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Modifier l'élève</h3>
+            <form id="form-edit-eleve">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-code">Code élève:</label>
+                    <input type="text" id="edit-code" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-nom">Nom complet:</label>
+                    <input type="text" id="edit-nom" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-date-naissance">Date de naissance:</label>
+                    <input type="date" id="edit-date-naissance" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-groupe">Groupe:</label>
+                    <select id="edit-groupe" required>
+                        <option value="">Sélectionner un groupe</option>
+                    </select>
+                </div>
+                <button type="submit">Modifier l'élève</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

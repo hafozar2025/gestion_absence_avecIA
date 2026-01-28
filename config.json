@@ -1,0 +1,13 @@
+{
+  "database": {
+    "host": "localhost",
+    "user": "root",
+    "password": "kh1550687",
+    "database": "gestion_absences",
+    "port": 3306
+  },
+  "app": {
+    "port": 3001,
+    "school_name": "KaaAssras"
+  }
+}
