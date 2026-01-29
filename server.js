@@ -2,26 +2,42 @@ const express = require('express');
 const mysql = require('mysql2/promise');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
+
+// Charger les variables d'environnement depuis un fichier .env si présent (optionnel)
+try { require('dotenv').config(); } catch (e) { /* dotenv non installé, on continue */ }
+
 const config = require('./config.json');
 
 const app = express();
 
 // Middleware
-app.use(cors());
+// CORS: permettre de restreindre les origines en production via la variable `CORS_ORIGINS`
+const corsOptions = process.env.CORS_ORIGINS ? { origin: process.env.CORS_ORIGINS.split(',') } : undefined;
+app.use(cors(corsOptions));
 app.use(express.json());
-app.use(express.static('.'));
+
+// Servir les fichiers statiques depuis `public` si disponible, sinon la racine (fallback)
+const publicDir = path.join(__dirname, 'public');
+if (fs.existsSync(publicDir)) {
+    app.use(express.static(publicDir));
+} else {
+    app.use(express.static(__dirname));
+}
 
 // Connexion à MySQL
-const pool = mysql.createPool({
-    host: config.database.host,
-    user: config.database.user,
-    password: config.database.password,
-    database: config.database.database,
-    port: config.database.port || 3306,
+const dbConfig = {
+    host: process.env.DB_HOST || config.database.host,
+    user: process.env.DB_USER || config.database.user,
+    password: process.env.DB_PASS || config.database.password,
+    database: process.env.DB_NAME || config.database.database,
+    port: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : (config.database.port || 3306),
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: process.env.DB_CONNECTION_LIMIT ? parseInt(process.env.DB_CONNECTION_LIMIT, 10) : 10,
     queueLimit: 0
-});
+};
+
+const pool = mysql.createPool(dbConfig);
 
 // Test de la connexion à la base de données
 async function testerConnexion() {
@@ -219,12 +235,14 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Démarrer le serveur
-const PORT = config.app.port || 3001;
+// Démarrer le serveur (prioriser les variables d'environnement)
+const PORT = process.env.PORT || config.app.port || 3001;
+const SCHOOL_NAME = process.env.SCHOOL_NAME || (config.app && config.app.school_name) || 'École';
+
 app.listen(PORT, async () => {
     console.log(`🚀 Serveur démarré sur http://localhost:${PORT}`);
-    console.log(`🏫 ${config.app.school_name}`);
+    console.log(`🏫 ${SCHOOL_NAME}`);
     console.log(`📊 Connexion à MySQL...`);
-    
+
     await testerConnexion();
 });
